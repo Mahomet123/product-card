@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document</title>
+
+  <link rel="stylesheet" href="async.css">
+</head>
+
+<body>
+
+
+  <div class="container">
+    <h1 class="container__title">Карточки пользователей</h1>
+    <div class="container-download">
+      <p id="download" class="download"></p>
+    </div>
+    
+    <div id="buttons" class="buttons">
+      <button id="get-card-btn" class="button__get button">Получить все карточки</button>
+      <button id="delete-all-card-btn" class="button__delete button">Удалить все карточки</button>
+    </div>
+    
+    <div class="container-download">
+      <span class="container-download__loader download__loader"></span>
+    </div>
+    
+    <ul class="users-list">
+      <!-- Карточки генерируем через JS -->
+    </ul>
+
+    <template id="user-card-template">
+      <li class="user-card">
+        <!-- <img class="user-card__img" src="" alt="" width="290" height="245" /> -->
+        <div class="user-card__list">
+          <!-- <span class="user-card__label"></span> -->
+          <h2 class="user-card__title"></h2>
+          <p class="user-card__id"></p>
+          <p class="user-card__name"></p>
+          <p class="user-card__surname"></p>
+          <p class="user-card__age"></p>
+          <p class="user-card__email"></p>
+        </div>
+        <!-- <span class="user-card__compound">Информация о пользователе: </span>
+        <ul class="user-card__component-list"></ul> -->
+        <div class="user-card__price-block">
+          <!-- <div class="user-card__price price">
+            <b>Цена</b>
+            <span class="price__value"></span>
+          </div> -->
+          <button class="user-card__button button">
+            <!-- <img src="images/botton_add.png" width="16" height="16" alt="+"> -->
+            <span class="button__text">Удалить карточку</span>
+          </button>
+        </div>
+      </li>
+    </template>
+
+  </div>
+
+  <script type="module" src="async.js"></script>
+</body>
+
+</html>
