@@ -5,6 +5,11 @@ async function getUsers() {
       resolve()
     }, 2000);
   });
+
+  if (!user.ok) {
+    throw new Error("Ошибка при загрузке данных")
+  }
+
   const data = await user.json();
   console.log(data);
   return data.users
@@ -17,27 +22,34 @@ const textDownload = document.getElementById('download');
 const loader = document.querySelector('.download__loader');
 // Добавить карточки пользователей
 getAllCardsButton.addEventListener('click', async () => {
-  textDownload.innerHTML = "Проверка наличия карточек";
   loader.classList.add('loader')
-  const dataUsers = await getUsers();
-  if (userList.children.length === dataUsers.length) {
-    textDownload.innerHTML = "Все карточки уже были загружены";
-    loader.classList.remove('loader')
+  try {
+    textDownload.innerHTML = "Проверка наличия карточек";
+    const dataUsers = await getUsers();
+    if (userList.children.length === dataUsers.length) {
+      textDownload.innerHTML = "Все карточки уже были загружены";
+
+    } else {
+      textDownload.innerHTML = "Догружаем отсутствующие карточки";
+      await new Promise((resolve) => {
+        setTimeout(() => {
+          resolve()
+        }, 2000)
+      })
+      renderCards(dataUsers);
+      textDownload.innerHTML = "Отсутствующие карточки успешно загружены";
+    }
+
     setTimeout(() => {
       textDownload.innerHTML = ""
     }, 2000)
-    console.log('иФ')
-  } else {
-    textDownload.innerHTML = "Догружаем отсутствующие карточки";
-    loader.classList.add('loader')
-    setTimeout(() => {
-      renderCards(dataUsers);
-      textDownload.innerHTML = "";
+
+  } catch (error) {
+    textDownload.innerHTML = error.message;
+
+  } finally {
       loader.classList.remove('loader')
-    }, 1500)
-      console.log('ЭЛСЕ')
   }
-  console.log('функция рендер карт запущена')
 });
 
 const allCardsDeleteButton = document.getElementById('delete-all-card-btn');
@@ -99,28 +111,44 @@ function renderCards(userCards) {
 }
 
 // при старте страницы загружаем данные с локального хранилища
-const users = localStorage.getItem('dataUsers');
-const parsedUsers = JSON.parse(users);
+try {
+  const users = localStorage.getItem('dataUsers');
+  const parsedUsers = JSON.parse(users);
 
-console.log(parsedUsers);
-if (users === null) {
-  textDownload.innerHTML = "Нет данных для отображения, идет автозагрузка";
-  loader.classList.add('loader')
-  const dataUsers = await getUsers();
-  renderCards(dataUsers);
-  textDownload.innerHTML = "";
-  loader.classList.remove('loader')
-} else {
-  textDownload.innerHTML = "Автозагрузка карточек из localStorage";
-  loader.classList.add('loader')
-  setTimeout(() => {
+  console.log(parsedUsers);
+
+  if (users === null) {
+    textDownload.innerHTML = "Нет данных для отображения, запрашиваем с сервера";
+    loader.classList.add('loader')
+    const dataUsers = await getUsers();
+    renderCards(dataUsers);
+    textDownload.innerHTML = "Данные успешно загружены";
+  } else {
+    textDownload.innerHTML = "Автозагрузка карточек из localStorage";
+    loader.classList.add('loader')
+    await new Promise ((resolve) => {
+      setTimeout (() => {
+        resolve();
+      }, 2000);
+    })
     renderCards(parsedUsers || []);
+    textDownload.innerHTML = "Автозагрузка карточек из localStorage успешно завершена";
+
+  }
+  if (parsedUsers !== null && parsedUsers.length == 0) {
+    textDownload.innerHTML = "Все данные были удалены вами, загрузите их вручную";
+    
+  } else {
+  setTimeout(() => {
     textDownload.innerHTML = "";
-    loader.classList.remove('loader')
   }, 2000)
 }
-if (parsedUsers !== null && parsedUsers.length == 0) {
-  textDownload.innerHTML = "Вы удалили все данные";
+
+} catch (error) {
+  textDownload.innerHTML = error.message
+
+} finally {
+    loader.classList.remove('loader')
 }
 
 // когда пустой, или равно нулл.
