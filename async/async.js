@@ -21,6 +21,9 @@ const loader = document.querySelector('.download__loader');
 // Добавить карточки пользователей
 getAllCardsButton.addEventListener('click', async () => {
   loader.classList.add('loader')
+  getAllCardsButton.disabled = true;
+  allCardsDeleteButton.disabled = true;
+  blockDeleteCardButton(true);
   try {
     textDownload.innerHTML = "Проверка наличия карточек";
     actualUsersList = await getUsers();
@@ -48,24 +51,46 @@ getAllCardsButton.addEventListener('click', async () => {
 
   } finally {
     loader.classList.remove('loader')
+    getAllCardsButton.disabled = false;
+    allCardsDeleteButton.disabled = false;
+    blockDeleteCardButton(false);
   }
 });
 
 const allCardsDeleteButton = document.getElementById('delete-all-card-btn');
-// Удалить карточки пользователей
-allCardsDeleteButton.addEventListener('click', () => {
-  if (userList.textContent.length > 0) {
-    textDownload.innerHTML = "Все карточки удаляются";
-    loader.classList.add('loader')
-    setTimeout(() => {
-      renderCards([]);
-      console.log('функция удаления карт запущена')
-      loader.classList.remove('loader')
+// Удалить все карточки пользователей
+allCardsDeleteButton.addEventListener('click', async () => {
+  try {
+    getAllCardsButton.disabled = true;
+    allCardsDeleteButton.disabled = true;
+    blockDeleteCardButton(true);
+    if (userList.textContent.length > 0) {
+      textDownload.innerHTML = "Все карточки удаляются";
+      loader.classList.add('loader');
+
+      await new Promise((resolve) => {
+        setTimeout(() => {
+          resolve()
+        }, 1500);
+      });
+
+      actualUsersList = [];
+      renderCards(actualUsersList);
       textDownload.innerHTML = "Все карточки удалены";
-    }, 1500)
-    setData();
-  } else {
-    textDownload.innerHTML = "Нет карточек для удаления";
+      setData();
+
+    } else {
+      textDownload.innerHTML = "Нет карточек для удаления";
+    }
+
+  } catch (error) {
+    textDownload.innerHTML = error.message
+
+  } finally {
+    loader.classList.remove('loader')
+    getAllCardsButton.disabled = false;
+    allCardsDeleteButton.disabled = false;
+    blockDeleteCardButton(false);
   }
 });
 
@@ -95,36 +120,70 @@ console.log(actualUsersList)
 function setData() {
   localStorage.setItem('dataUsers', JSON.stringify(actualUsersList));
 }
-const dataUsers = localStorage.getItem('dataUsers');
-const parsedUsers = JSON.parse(dataUsers);
-console.log(parsedUsers);
+
+// поиска и блокировка кнопок удаления на всех карточках
+function blockDeleteCardButton(isDisabled) {
+  const deleteCardsButton = userList.querySelectorAll('.user-card__button');
+  console.log(deleteCardsButton)
+
+  deleteCardsButton.forEach((button) => {
+    button.disabled = isDisabled;
+  })
+}
 
 //удаляем выбранную карточку
-userList.addEventListener('click', (event) => {
-  const deleteButton = event.target.closest('.user-card__button');
-  const userCard = event.target.closest('.user-card');
-  if (deleteButton) {
-    console.log('кнопка найдена', userCard);
-    const id = Number(userCard.querySelector('.user-card__id').textContent);
-    const name = userCard.querySelector('.user-card__name').textContent;
-    const surname = userCard.querySelector('.user-card__surname').textContent;
-    actualUsersList = actualUsersList.filter((user) => {
-      return user.id !== id
-    })
-    console.log(actualUsersList)
-    textDownload.innerHTML = `Вы удалили пользователя id: ${id}. ${name} ${surname}`;
-    setTimeout(() => {
-      textDownload.innerHTML = ""
-    }, 2000)
-    renderCards(actualUsersList);
-    setData();
-  }
+userList.addEventListener('click', async (event) => {
 
+  const deleteCardButton = event.target.closest('.user-card__button');
+  const userCard = event.target.closest('.user-card');
+  try {
+    if (deleteCardButton) {
+      getAllCardsButton.disabled = true;
+      allCardsDeleteButton.disabled = true;
+      blockDeleteCardButton(true);
+
+      console.log('кнопка найдена', userCard);
+      const id = Number(userCard.querySelector('.user-card__id').textContent);
+      const name = userCard.querySelector('.user-card__name').textContent;
+      const surname = userCard.querySelector('.user-card__surname').textContent;
+      actualUsersList = actualUsersList.filter((user) => {
+        return user.id !== id
+      })
+      console.log(actualUsersList)
+      textDownload.innerHTML = `Вы удалили пользователя id: ${id}. ${name} ${surname}`;
+      setTimeout(() => {
+        textDownload.innerHTML = ""
+      }, 2000)
+
+
+      await new Promise((resolve) => {
+        setTimeout(() => {
+          resolve();
+        }, 500)
+      });
+      renderCards(actualUsersList);
+      setData();
+    }
+
+  } catch (error) {
+    textDownload.innerHTML = error.message
+
+  } finally {
+    getAllCardsButton.disabled = false;
+    allCardsDeleteButton.disabled = false;
+    blockDeleteCardButton(false);
+  }
 });
 
 // при старте страницы загружаем данные с локального хранилища
 try {
+  const dataUsers = localStorage.getItem('dataUsers');
+
   if (dataUsers === null) {
+
+    getAllCardsButton.disabled = true;
+    allCardsDeleteButton.disabled = true;
+
     textDownload.innerHTML = "Нет данных для отображения, запрашиваем с сервера";
     loader.classList.add('loader')
     actualUsersList = await getUsers();
@@ -133,6 +192,10 @@ try {
     setData();
 
   } else {
+
+    getAllCardsButton.disabled = true;
+    allCardsDeleteButton.disabled = true;
+
     textDownload.innerHTML = "Автозагрузка карточек из localStorage";
     loader.classList.add('loader')
     await new Promise((resolve) => {
@@ -140,11 +203,14 @@ try {
         resolve();
       }, 2000);
     })
-    renderCards(parsedUsers || []);
+    const parsedUsers = JSON.parse(dataUsers);
+    console.log("преобразовали в массив", parsedUsers);
+    actualUsersList = parsedUsers || [];
+    renderCards(actualUsersList);
     textDownload.innerHTML = "Автозагрузка карточек из localStorage успешно завершена";
   }
 
-  if (parsedUsers !== null && parsedUsers.length == 0) {
+  if (actualUsersList.length === 0) {
     textDownload.innerHTML = "Все данные были удалены вами, загрузите их вручную";
 
   } else {
@@ -155,7 +221,12 @@ try {
 
 } catch (error) {
   textDownload.innerHTML = error.message
+  console.log(error.message);
 
 } finally {
   loader.classList.remove('loader')
+
+  getAllCardsButton.disabled = false;
+  allCardsDeleteButton.disabled = false;
+
 }

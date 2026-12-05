@@ -9,14 +9,6 @@ body {
   color: #515076;
 }
 
-/* .container {
-  background-image: url(images/dandelion_bg.png);
-  background-size: 71%;
-  background-repeat: no-repeat;
-  background-position: 0px 0px;
-  margin: 0px auto;
-  max-width: 1110px;
-} */
 .container__title {
   /*Заголовок*/
   font-weight: 400;
@@ -93,11 +85,6 @@ body {
   gap: 5px;
 }
 
-/* .user-card__label {
-  padding-top: 30px;
-  line-height: 24px;
-  color: rgba(165, 163, 185, 1);
-} */
 .user-card__title {
   font-size: 20px;
 }
@@ -110,19 +97,6 @@ body {
 .user-card__component-list {
   padding-left: 15px;
 }
-
-/* .user-card__price-block {
-  margin-top: auto;
-} */
-/* .price {
-  font-size: 20px;
-  display: flex ;
-  justify-content: space-between; /*расположение элементов по ширине с одинаковыми отступами
-}
-.user-card__price {
-  margin-top: 56px;
-  margin-bottom: 30px;
-} */
 
 .container-download {
   display: flex;
